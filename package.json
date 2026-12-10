@@ -1,0 +1,7 @@
+{
+  "name": "work-calendar-app",
+  "private": true,
+  "type": "module",
+  "description": "업무캘린더 - Vercel 배포용 설치형 웹앱(PWA)",
+  "engines": { "node": ">=18" }
+}
