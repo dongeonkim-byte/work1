@@ -1,13 +1,19 @@
 // 공용: Upstash Redis(REST) 저장소와 소유자 인증
 import crypto from 'node:crypto';
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// 저장소 연결 이름 앞에 WORKER_ 같은 접두어가 붙어도 찾아낸다
+const pick = (...names) => {
+  for (const n of names) if (process.env[n]) return process.env[n];
+  const k = Object.keys(process.env).find(k => names.some(n => k.endsWith('_' + n)) && !/READ_ONLY/.test(k) && process.env[k]);
+  return k ? process.env[k] : undefined;
+};
+const URL_ = pick('KV_REST_API_URL', 'UPSTASH_REDIS_REST_URL');
+const TOKEN = pick('KV_REST_API_TOKEN', 'UPSTASH_REDIS_REST_TOKEN');
 export const KEY = 'workcal:doc';
 
 export function configError() {
   const miss = [];
-  if (!URL_ || !TOKEN) miss.push('Upstash Redis 연결(KV_REST_API_URL / KV_REST_API_TOKEN)');
+  if (!URL_ || !TOKEN) miss.push('Upstash Redis 연결(…KV_REST_API_URL / …KV_REST_API_TOKEN)');
   if (!process.env.OWNER_PASSWORD) miss.push('OWNER_PASSWORD');
   if (!process.env.VIEW_KEY) miss.push('VIEW_KEY');
   return miss.length ? '설정이 빠졌습니다: ' + miss.join(', ') : null;
